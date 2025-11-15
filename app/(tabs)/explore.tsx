@@ -1,112 +1,283 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React, { useEffect, useState } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ActivityIndicator,
+  Image,
+  FlatList,
+  TouchableOpacity,
+} from "react-native";
+import * as Location from "expo-location";
+import { LinearGradient } from "expo-linear-gradient";
+import { Ionicons } from "@expo/vector-icons";
 
-import { Collapsible } from '@/components/ui/collapsible';
-import { ExternalLink } from '@/components/external-link';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Fonts } from '@/constants/theme';
+export default function MeteoScreen() {
+  const [weather, setWeather] = useState(null);
+  const [forecast, setForecast] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [permissionDenied, setPermissionDenied] = useState(false);
 
-export default function TabTwoScreen() {
+  const API_KEY = "498a2d1b0901ed6a360d9fa36c54dbdb";
+
+  useEffect(() => {
+    requestLocation();
+  }, []);
+
+  // --------------- DEMANDE DE PERMISSION GPS ---------------
+  const requestLocation = async () => {
+    let { status } = await Location.requestForegroundPermissionsAsync();
+
+    if (status !== "granted") {
+      setPermissionDenied(true);
+      setLoading(false);
+      return;
+    }
+
+    setPermissionDenied(false);
+
+    const location = await Location.getCurrentPositionAsync({});
+    fetchWeather(location.coords.latitude, location.coords.longitude);
+  };
+
+  // --------------- FETCH METEO AVEC COORDONNÉES GPS ---------------
+  const fetchWeather = async (lat, lon) => {
+    try {
+      const res = await fetch(
+        `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric&lang=fr`
+      );
+      const data = await res.json();
+
+      const forecastRes = await fetch(
+        `https://api.openweathermap.org/data/2.5/onecall?lat=${lat}&lon=${lon}&exclude=current,minutely,daily,alerts&appid=${API_KEY}&units=metric&lang=fr`
+      );
+      const forecastData = await forecastRes.json();
+
+      setWeather({
+         temp: data.main.temp,
+        humidity: data.main.humidity,
+        wind: data.wind.speed,
+        desc: data.weather[0].description,
+        icon: data.weather[0].icon,
+        city: data.name,
+      });
+
+      setForecast(forecastData.hourly || []);
+      console.log(forecastData)
+    } catch (error) {
+      console.log(error);
+    }
+
+    setLoading(false);
+  };
+
+  // --------------- SI L'UTILISATEUR REFUSE LA LOCALISATION ---------------
+  if (permissionDenied) {
+    return (
+      <View style={styles.center}>
+        <Ionicons name="location" size={60} color="#ff4444" />
+        <Text style={styles.title}>Localisation désactivée</Text>
+        <Text style={styles.subtitle}>
+          Active la localisation pour afficher la météo exacte de ta position.
+        </Text>
+
+        <TouchableOpacity style={styles.btn} onPress={requestLocation}>
+          {loading ? (
+            <ActivityIndicator size="small" color="#fff" />
+          ) : (
+            <Text style={styles.btnText}>Autoriser la localisation</Text>
+          )}
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  // --------------- LOADING ---------------
+  if (loading) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator size="large" color="#2E7D32" />
+        <Text style={{ marginTop: 10 }}>Chargement de la météo...</Text>
+      </View>
+    );
+  }
+
+  // --------------- UI MODERNE ---------------
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          Explore
-        </ThemedText>
-      </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image
-          source={require('@/assets/images/react-logo.png')}
-          style={{ width: 100, height: 100, alignSelf: 'center' }}
-        />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful{' '}
-          <ThemedText type="defaultSemiBold" style={{ fontFamily: Fonts.mono }}>
-            react-native-reanimated
-          </ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
-            </ThemedText>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
+    <LinearGradient colors={["#2E7D32", "#E9F6EA"]} style={styles.container}>
+      {/* ---- TEMPERATURE ACTUELLE ---- */}
+      <View style={styles.mainCard}>
+        <Text style={styles.city}>{weather.city}</Text>
+
+        <View style={styles.tempRow}>
+          <Image
+            style={styles.mainIcon}
+            source={{
+              uri: `https://openweathermap.org/img/wn/${weather.icon}@4x.png`,
+            }}
+          />
+          <Text style={styles.temp}>{Math.round(weather.temp)}°C</Text>
+        </View>
+
+        <Text style={styles.desc}>{weather.desc}</Text>
+
+        <View style={styles.extraRow}>
+          <View style={styles.extraItem}>
+            <Ionicons name="water" size={22} color="#fff" />
+            <Text style={styles.extraText}>{weather.humidity}%</Text>
+          </View>
+
+          <View style={styles.extraItem}>
+            <Ionicons name="leaf" size={22} color="#fff" />
+            <Text style={styles.extraText}>{weather.wind} km/h</Text>
+          </View>
+        </View>
+      </View>
+
+      {/* ---- PREVISIONS HORAIRES ---- */}
+      <FlatList
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ paddingHorizontal: 10, marginTop: 15 }}
+        data={forecast}
+        keyExtractor={(item, index) => index.toString()}
+        renderItem={({ item }) => (
+          <View style={styles.hourCard}>
+            <Text style={styles.hour}>
+              {new Date(item.dt * 1000).getHours()}h
+            </Text>
+
+            <Image
+              style={{ width: 45, height: 45 }}
+              source={{
+                uri: `https://openweathermap.org/img/wn/${item.weather[0].icon}.png`,
+              }}
+            />
+
+            <Text style={styles.hourTemp}>{Math.round(item.temp)}°</Text>
+          </View>
+        )}
+      />
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
+  container: {
+    flex: 1,
+    paddingTop: 50,
   },
-  titleContainer: {
-    flexDirection: 'row',
-    gap: 8,
+
+  // ---- Carte principale météo ----
+  mainCard: {
+    backgroundColor: "rgba(255,255,255,0.15)",
+    margin: 15,
+    borderRadius: 25,
+    padding: 25,
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.2)",
   },
+
+  city: {
+    fontSize: 30,
+    fontWeight: "900",
+    color: "#fff",
+  },
+
+  tempRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: -10,
+  },
+
+  mainIcon: {
+    width: 130,
+    height: 130,
+  },
+
+  temp: {
+    fontSize: 85,
+    fontWeight: "800",
+    color: "#fff",
+    marginLeft: -10,
+  },
+
+  desc: {
+    fontSize: 20,
+    color: "#f1f1f1",
+    marginTop: -10,
+    textTransform: "capitalize",
+  },
+
+  extraRow: {
+    flexDirection: "row",
+    marginTop: 15,
+  },
+
+  extraItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginHorizontal: 15,
+  },
+
+  extraText: {
+    color: "#fff",
+    marginLeft: 6,
+    fontSize: 18,
+    fontWeight: "600",
+  },
+
+  // ---- Prévisions horaires ----
+  hourCard: {
+    padding: 15,
+    backgroundColor: "rgba(255,255,255,0.2)",
+    marginRight: 12,
+    borderRadius: 20,
+    alignItems: "center",
+    width: 85,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.18)",
+  },
+
+  hour: {
+    fontWeight: "700",
+    marginBottom: 5,
+    color: "#fff",
+    fontSize: 16,
+  },
+
+  hourTemp: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: "#fff",
+    marginTop: 5,
+  },
+
+  center: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 20,
+    textAlign: "center",
+  },
+
+  title: { fontSize: 22, fontWeight: "700", marginTop: 10 },
+
+  subtitle: {
+    textAlign: "center",
+    color: "#555",
+    marginVertical: 10,
+    fontSize: 15,
+  },
+
+  btn: {
+    backgroundColor: "green",
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    marginTop: 15,
+    borderRadius: 10,
+  },
+
+  btnText: { color: "white", fontWeight: "700" },
 });
