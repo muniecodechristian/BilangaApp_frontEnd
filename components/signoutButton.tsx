@@ -1,6 +1,7 @@
 import { View, Text, TouchableOpacity, Alert, StyleSheet } from 'react-native'
 import React from 'react'
 import { useClerk } from '@clerk/clerk-expo'
+import { Ionicons } from '@expo/vector-icons'
 
  export const signoutButton = () => {
 

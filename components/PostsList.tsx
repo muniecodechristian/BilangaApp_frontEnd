@@ -17,7 +17,7 @@ const green = "#2ECC71";
 const PostsList = ({ username }: { username?: string }) => {
   const { currentUser } = useCurrentUser();
   const {
-    posts,
+    posts=[],
     isLoading,
     error,
     refetch,
@@ -69,11 +69,11 @@ const PostsList = ({ username }: { username?: string }) => {
     <>
       {posts.map((post: Post) => (
         <PostCard
-          key={post._id}
+          key={post?._id}
           post={post}
           onLike={toggleLike}
           onDelete={deletePost}
-          onComment={(p: Post) => setSelectedPostId(p._id)}
+          onComment={(p: Post) => setSelectedPostId(p?._id)}
           currentUser={currentUser}
           isLiked={checkIsLiked(post.likes, currentUser)}
         />

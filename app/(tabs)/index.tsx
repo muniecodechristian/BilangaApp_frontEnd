@@ -1,10 +1,12 @@
+import { useNotifications } from "@/hooks/useNotifications";
 import { useUserSync } from "@/hooks/useUserSync";
-import { useClerk } from "@clerk/clerk-expo";
+import { useAuth, useClerk } from "@clerk/clerk-expo";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { Link } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import React, { useEffect, useState } from "react";
+import signoutButton from "@/components/signoutButton";
 import {
   View,
   Text,
@@ -18,34 +20,57 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+
+
 const Api_KEY = "api_live_k9k4n9aEmTXz2FR0cFfryAJxwyRBCH4zJnQwkOIQ7afuzTH92IU001IJD3";
 
 export default function HomeScreen() {
 
+  const { isSignedIn } = useAuth();
+
   const router = useRouter();
 
+  const { notifications ,error, refetch,  } = useNotifications(); 
+
+
+
+
+
+   
+  
  
 
-   
-  
- const { signOut } =useClerk();
 
 
 
 
 
 
+ const {signOut } = useClerk()
 
- const handleLogout = () => {
-  
-   
-          signOut();
-       
-  
-    
-    
-
-  
+   const handleLogout = () => {
+  Alert.alert(
+    "Déconnexion",
+    "Voulez-vous vraiment vous déconnecter ?",
+    [
+      {
+        text: "Annuler",
+        style: "cancel",
+      },
+      {
+        text: "Déconnexion",
+        onPress: async () => {
+          try {
+            await signOut();         // Déconnexion Clerk
+            router.replace("/(auth)"); // Redirection immédiate
+          } catch (error) {
+            console.log("Erreur logout :", error);
+          }
+        },
+      },
+    ],
+    { cancelable: true }
+  );
 };
 
 
@@ -180,16 +205,54 @@ export default function HomeScreen() {
           <Text style={styles.locationText}>
              <TouchableOpacity onPress={() => router.push("/publish")}>
         <Ionicons name="notifications" size={24} color="green" />
+{notifications?.length > 0 && (
+
+   <View
+          style={{
+            position: "absolute",
+            top: -12,
+            right: -8,
+            backgroundColor: "red",
+            borderRadius: 50,
+            minWidth: 18,
+            height: 18,
+            paddingHorizontal: 4,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          
+           <Text
+            style={{
+              color: "white",
+              fontSize: 12,
+              fontWeight: "bold",
+            }}
+          >
+            {notifications?.length}
+          </Text>
+
+        </View>
+  
+)}
+     
+
+
+
+
       </TouchableOpacity>
            
 
           </Text>
-          <TouchableOpacity
+           <TouchableOpacity
             onPress={() => handleLogout()}
            style={styles.iconRound}>
             <Text style={{ fontSize: 18 }}> <Ionicons name="power-sharp" size={24} color="green" /></Text>
           </TouchableOpacity>
+
         </View>
+  
+
 
         {/* --- Catégories --- */}
         <View style={{ marginTop: 12 }}>

@@ -15,9 +15,9 @@ export const formatDate = (dateString: string): string => {
   const hours = differenceInHours(now, date);
   const days = differenceInDays(now, date);
 
-  if (minutes < 1) return "now";
+  if (minutes < 1) return " à l'instant";
   if (minutes < 60) return `${minutes}m`;
   if (hours < 24) return `${hours}h`;
-  if (days < 7) return `${days}d`;
-  return `${Math.floor(days / 7)}w`;
+  if (days < 7) return `${days}j`;
+  return `${Math.floor(days / 7)}s`;
 };

@@ -22,6 +22,8 @@ export const useCreatePost = () => {
 
         const mimeTypeMap: Record<string, string> = {
           png: "image/png",
+          jpg: "image/jpg",
+          jpeg: "image/jpeg", // Add this line for JPEG file type: "image/png",
           gif: "image/gif",
           webp: "image/webp",
         };
@@ -33,6 +35,7 @@ export const useCreatePost = () => {
           type: mimeType,
         } as any);
       }
+      console.log(formData)
 
       return api.post("/posts", formData, {
         headers: { "Content-Type": "multipart/form-data" },
@@ -62,7 +65,7 @@ export const useCreatePost = () => {
 
     const pickerOptions = {
       allowsEditing: true,
-      aspect: [16, 9] as [number, number],
+      aspect: [20, 16] as [number, number],
       quality: 0.8,
     };
 

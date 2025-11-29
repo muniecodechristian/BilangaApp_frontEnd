@@ -111,7 +111,7 @@ const PostComposer = () => {
                     : styles.postTextDisabled,
                 ]}
               >
-                Post
+                Poster
               </Text>
             )}
           </TouchableOpacity>

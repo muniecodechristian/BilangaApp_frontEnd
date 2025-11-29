@@ -30,6 +30,11 @@ const HomeScreen = () => {
   return (
     <SafeAreaView style={styles.container}>
       {/* HEADER */}
+      <View>
+        <View style={styles.header}>
+          <Text style={styles.headerTitle}>Communauté</Text>
+        </View>
+      </View>
    
    
       {/* CONTENT */}

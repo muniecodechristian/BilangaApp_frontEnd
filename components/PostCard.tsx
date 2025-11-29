@@ -11,7 +11,7 @@ import {
 } from "react-native";
 
 interface PostCardProps {
-  post: Post;
+  post: Post ;
   onLike: (postId: string) => void;
   onDelete: (postId: string) => void;
   onComment: (post: Post) => void;
@@ -30,6 +30,16 @@ const PostCard = ({
   onComment,
 }: PostCardProps) => {
   const isOwnPost = post.user._id === currentUser._id;
+
+  
+
+  if (!post._id) {
+    return (
+      <View>
+        <Text>Loading...</Text>
+      </View>
+    );
+  }
 
   const handleDelete = () => {
     Alert.alert("Delete Post", "Are you sure you want to delete this post?", [

@@ -8,9 +8,9 @@ import { useAuth } from '@clerk/clerk-expo';
 
 export default function TabLayout() {
 
-     const { isSignedIn } = useAuth();
+   //  const { isSignedIn } = useAuth();
 
-  if (!isSignedIn) return <Redirect href="/(auth)" />;
+  //if (!isSignedIn) return <Redirect href="/(auth)" />;
 
 
 

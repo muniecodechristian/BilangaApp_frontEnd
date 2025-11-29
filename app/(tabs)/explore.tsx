@@ -54,7 +54,7 @@ export default function MeteoScreen() {
       const forecastData = await forecastRes.json();
 
       setWeather({
-         temp: data.main.temp,
+        temp: data.main.temp,
         humidity: data.main.humidity,
         wind: data.wind.speed,
         desc: data.weather[0].description,
@@ -63,13 +63,20 @@ export default function MeteoScreen() {
       });
 
       setForecast(forecastData.hourly || []);
-      console.log(forecastData)
     } catch (error) {
       console.log(error);
     }
 
     setLoading(false);
   };
+
+  // --------------- DONNÉES FICTIVES SI FLATLIST VIDE ---------------
+  const fakeForecast = [
+    { dt: Date.now() / 1000, temp: 27, weather: [{ icon: "04d" }] },
+    { dt: Date.now() / 1000 + 3600, temp: 28, weather: [{ icon: "10d" }] },
+    { dt: Date.now() / 1000 + 7200, temp: 29, weather: [{ icon: "01d" }] },
+    { dt: Date.now() / 1000 + 10800, temp: 26, weather: [{ icon: "03d" }] },
+  ];
 
   // --------------- SI L'UTILISATEUR REFUSE LA LOCALISATION ---------------
   if (permissionDenied) {
@@ -102,12 +109,27 @@ export default function MeteoScreen() {
     );
   }
 
+  if (!weather) {
+    return (
+      <View style={styles.center}>
+        <Text>Impossible de charger les météo</Text>
+        <TouchableOpacity style={styles.btn} onPress={requestLocation}>
+          {loading ? (
+            <ActivityIndicator size="small" color="green" />
+          ) : (
+            <Text style={styles.btnText}>Recharger</Text>
+          )}
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
   // --------------- UI MODERNE ---------------
   return (
     <LinearGradient colors={["#2E7D32", "#E9F6EA"]} style={styles.container}>
       {/* ---- TEMPERATURE ACTUELLE ---- */}
       <View style={styles.mainCard}>
-        <Text style={styles.city}>{weather.city}</Text>
+        <Text style={styles.city}><Ionicons name="location" size={22} color="#fff" /> {weather.city}</Text>
 
         <View style={styles.tempRow}>
           <Image
@@ -119,12 +141,12 @@ export default function MeteoScreen() {
           <Text style={styles.temp}>{Math.round(weather.temp)}°C</Text>
         </View>
 
-        <Text style={styles.desc}>{weather.desc}</Text>
+        <Text style={styles.desc}>{weather?.desc}</Text>
 
         <View style={styles.extraRow}>
           <View style={styles.extraItem}>
             <Ionicons name="water" size={22} color="#fff" />
-            <Text style={styles.extraText}>{weather.humidity}%</Text>
+            <Text style={styles.extraText}>{weather?.humidity}%</Text>
           </View>
 
           <View style={styles.extraItem}>
@@ -139,7 +161,7 @@ export default function MeteoScreen() {
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 10, marginTop: 15 }}
-        data={forecast}
+        data={forecast.length > 0 ? forecast : fakeForecast}
         keyExtractor={(item, index) => index.toString()}
         renderItem={({ item }) => (
           <View style={styles.hourCard}>
@@ -168,13 +190,13 @@ const styles = StyleSheet.create({
     paddingTop: 50,
   },
 
-  // ---- Carte principale météo ----
   mainCard: {
     backgroundColor: "rgba(255,255,255,0.15)",
     margin: 15,
     borderRadius: 25,
     padding: 25,
     alignItems: "center",
+   
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.2)",
   },
@@ -228,7 +250,6 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
 
-  // ---- Prévisions horaires ----
   hourCard: {
     padding: 15,
     backgroundColor: "rgba(255,255,255,0.2)",
@@ -238,6 +259,7 @@ const styles = StyleSheet.create({
     width: 85,
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.18)",
+    height: 160,
   },
 
   hour: {

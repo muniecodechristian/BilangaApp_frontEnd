@@ -88,7 +88,7 @@ const ProfileScreens = () => {
           source={{
             uri:
               currentUser.bannerImage ||
-              "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=400&fit=crop",
+              "https://images.unsplash.com/photo-1560493676-04071c5f467b",
           }}
           style={styles.banner}
           resizeMode="cover"
