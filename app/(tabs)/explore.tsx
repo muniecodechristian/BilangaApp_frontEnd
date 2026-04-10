@@ -18,7 +18,7 @@ export default function MeteoScreen() {
   const [loading, setLoading] = useState(true);
   const [permissionDenied, setPermissionDenied] = useState(false);
 
-  const API_KEY = "498a2d1b0901ed6a360d9fa36c54dbdb";
+  const API_KEY = process.env.weatherApiKey;
 
   useEffect(() => {
     requestLocation();
