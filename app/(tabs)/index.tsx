@@ -22,7 +22,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 
 
-const Api_KEY = "api_live_k9k4n9aEmTXz2FR0cFfryAJxwyRBCH4zJnQwkOIQ7afuzTH92IU001IJD3";
+const Api_KEY = process.env.newsApikey;
 
 export default function HomeScreen() {
 
