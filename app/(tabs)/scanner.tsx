@@ -21,7 +21,7 @@ export default function PlantScanner() {
   const [result, setResult] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
 
-  const API_KEY = "JK6pRGdCkSJaZl9mOQW9NUyZ2cpWyuBw5rZZn7TyUwCIqG7rr0";
+  const API_KEY = process env plantId_api_key
 
   const pickImage = async (fromCamera = false) => {
     let resultImg;
@@ -118,7 +118,7 @@ export default function PlantScanner() {
       style={styles.backgroundImage}
     >
       <View style={styles.header}>
-        <Text style={styles.title}>Plant Identifier 🌿</Text>
+        <Text style={styles.title}>Plant Identifier </Text>
         <Text style={styles.subtitle}>
           capturer une plante pour l’identifier
         </Text>
@@ -169,7 +169,7 @@ export default function PlantScanner() {
             <Text style={styles.modalTitle}>
               {result?.isPlant
                 ? result?.suggestion
-                : "⚠️ Ce n’est probablement pas une plante."}
+                : " Ce n’est probablement pas une plante."}
             </Text>
 
             <Text style={styles.modalSub}>
@@ -178,8 +178,8 @@ export default function PlantScanner() {
 
             <Text style={styles.modalDesc}>
               {result?.isPlant
-                ? "✅ C’est bien une plante !"
-                : "⚠️ Ce n’est probablement pas une plante."}
+                ? "C’est bien une plante !"
+                : " Ce n’est probablement pas une plante."}
             </Text>
 
             <View style={styles.infoBox}>
@@ -195,10 +195,10 @@ export default function PlantScanner() {
                 ms
               </Text>
 
-              <Text style={styles.infoText}>🌍 Coordonnées : 49.207, 16.608</Text>
+              <Text style={styles.infoText}>Coordonnées : 49.207, 16.608</Text>
 
               <Text style={styles.infoText}>
-                🪪 Token : {result?.access_token}
+                Token : {result?.access_token}
               </Text>
             </View>
 
